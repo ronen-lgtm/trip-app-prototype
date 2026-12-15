@@ -66,4 +66,18 @@ create policy assets_read on storage.objects for select to anon, authenticated u
 create policy assets_ins  on storage.objects for insert to anon, authenticated with check (bucket_id = 'assets');
 create policy assets_del  on storage.objects for delete to anon, authenticated using (bucket_id = 'assets');
 
+-- daily backup of all data (kept 14 days, not readable from the app)
+create extension if not exists pg_cron;
+create table if not exists public.docs_backup (day date not null, col text not null, id text not null, data jsonb, at timestamptz, primary key (day, col, id));
+alter table public.docs_backup enable row level security;
+revoke all on public.docs_backup from anon, authenticated;
+create or replace function public.backup_docs() returns void language sql security definer set search_path = public as $$
+  delete from docs_backup where day = current_date;
+  insert into docs_backup(day,col,id,data,at) select current_date, col, id, data, at from docs;
+  delete from docs_backup where day < current_date - 14;
+$$;
+revoke execute on function public.backup_docs() from public, anon, authenticated;
+select cron.schedule('trip-daily-backup', '0 1 * * *', 'select public.backup_docs()');
+select public.backup_docs();
+
 select 'ההתקנה הושלמה בהצלחה' as result;

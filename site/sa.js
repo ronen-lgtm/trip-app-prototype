@@ -15,11 +15,14 @@ const dsnap=(id,v)=>({id,exists:v!==undefined,data:()=>v===undefined?undefined:f
 const csnap=c=>{const m=cache.get(c)||new Map();return {docs:[...m.entries()].map(([id,v])=>dsnap(id,v)),size:m.size,empty:!m.size,metadata:{fromCache:false}}};
 function emit(c,id){(colSubs.get(c)||[]).forEach(cb=>{try{cb(csnap(c))}catch(e){console.error(e)}});(docSubs.get(c+'/'+id)||[]).forEach(cb=>{try{cb(dsnap(id,(cache.get(c)||new Map()).get(id)))}catch(e){console.error(e)}})}
 function emitAll(c){(colSubs.get(c)||[]).forEach(cb=>{try{cb(csnap(c))}catch(e){}});const m=cache.get(c)||new Map();docSubs.forEach((set,k)=>{if(k.startsWith(c+'/')){const id=k.slice(c.length+1);set.forEach(cb=>{try{cb(dsnap(id,m.get(id)))}catch(e){}})}})}
-function load(c){if(loaded.has(c))return loaded.get(c);const p=(async()=>{const m=new Map();let from=0;for(;;){const {data,error}=await sb.from('docs').select('id,data').eq('col',c).range(from,from+999);if(error)throw error;data.forEach(r=>m.set(r.id,r.data));if(data.length<1000)break;from+=1000}cache.set(c,m);emitAll(c)})();p.catch(e=>{loaded.delete(c)});loaded.set(c,p);return p}
+const LSK=c=>'sa-c-'+c;
+function load(c){if(loaded.has(c))return loaded.get(c);const p=(async()=>{try{const m=new Map();let from=0;for(;;){const {data,error}=await sb.from('docs').select('id,data').eq('col',c).range(from,from+999);if(error)throw error;data.forEach(r=>m.set(r.id,r.data));if(data.length<1000)break;from+=1000}cache.set(c,m);try{localStorage.setItem(LSK(c),JSON.stringify([...m]))}catch(e){}emitAll(c)}
+ catch(err){loaded.delete(c);let saved=null;try{saved=JSON.parse(localStorage.getItem(LSK(c))||'null')}catch(e){}if(saved&&!cache.has(c)){cache.set(c,new Map(saved));emitAll(c);return}if(cache.has(c))return;throw err}})();loaded.set(c,p);return p}
+addEventListener('online',()=>{[...cache.keys()].forEach(c=>{loaded.delete(c);load(c).catch(()=>{})})});
 let chan=null;function live(){if(chan||!sb)return;chan=sb.channel('docs-all').on('postgres_changes',{event:'*',schema:'public',table:'docs'},pl=>{const r=pl.new&&pl.new.col?pl.new:pl.old;if(!r||!r.col||!cache.has(r.col))return;const m=cache.get(r.col);if(pl.eventType==='DELETE')m.delete(r.id);else m.set(r.id,pl.new.data);emit(r.col,r.id)}).subscribe(st=>{if(st==='SUBSCRIBED'){[...cache.keys()].forEach(c=>{loaded.delete(c);load(c).catch(()=>{})})}})}
 async function metaTok(){try{return window.__metaToken?await window.__metaToken():''}catch(e){return ''}}
 async function put(c,id,v){v=JSON.parse(JSON.stringify(v));if(c==='meta'){const {error}=await sb.rpc('put_meta',{p_id:id,p_data:v,p_tok:await metaTok()});if(error)throw {code:'permission-denied',message:error.message}}else{const {error}=await sb.from('docs').upsert({col:c,id,data:v,at:new Date().toISOString()});if(error)throw {code:'permission-denied',message:error.message}}
- if(!cache.has(c))cache.set(c,new Map());cache.get(c).set(id,v);emit(c,id)}
+ if(!cache.has(c))cache.set(c,new Map());cache.get(c).set(id,v);try{localStorage.setItem(LSK(c),JSON.stringify([...cache.get(c)]))}catch(e){}emit(c,id)}
 async function del(c,id){if(c==='meta'){const {error}=await sb.rpc('del_meta',{p_id:id,p_tok:await metaTok()});if(error)throw {code:'permission-denied',message:error.message}}else{const {error}=await sb.from('docs').delete().eq('col',c).eq('id',id);if(error)throw {code:'permission-denied',message:error.message}}
  if(cache.has(c))cache.get(c).delete(id);emit(c,id)}
 function docRef(c,id){return Object.freeze({id,
@@ -46,5 +49,6 @@ const downloads=Object.freeze({save:async({filename,data})=>{const f=data instan
  try{if(navigator.canShare&&navigator.canShare({files:[f]})&&/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){await navigator.share({files:[f],title:filename});return {ok:true}}}catch(e){if(e&&e.name==='AbortError')throw {code:'declined'}}
  const u=URL.createObjectURL(f);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},4000);return {ok:true}}});
 const caps={db,assets,downloads};
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 window.claude=Object.freeze({use:async name=>caps[name]||null});
 })();
