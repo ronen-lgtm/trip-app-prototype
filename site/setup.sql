@@ -15,6 +15,7 @@ create policy docs_read on public.docs for select to anon, authenticated using (
 create policy docs_ins  on public.docs for insert to anon, authenticated with check (col <> 'meta' and length(id) <= 80 and pg_column_size(data) < 400000);
 create policy docs_upd  on public.docs for update to anon, authenticated using (col <> 'meta') with check (col <> 'meta' and pg_column_size(data) < 400000);
 create policy docs_del  on public.docs for delete to anon, authenticated using (col <> 'meta');
+grant select, insert, update, delete on public.docs to anon, authenticated;
 
 -- owner secret for the "meta" collection (admin settings): only a hash, never readable
 create table if not exists public.meta_owner (k int primary key default 1, h text not null);
