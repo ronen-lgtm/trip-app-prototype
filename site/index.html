@@ -494,7 +494,7 @@ async function passKey(code){code=TMAP[code]||code;await pencLoad();const base=a
 async function pencLoad(){if(PENC)return PENC;const r=await fetch(IMG+'passports.json');if(r.status===404){PENC={salt:'dGgyNy1wcm90b3R5cGUtc2FsdA==',iter:200000,items:{}};return PENC}PENC=await r.json();return PENC}
 async function decPass(id,code){if(purl[id])return purl[id];if(!TMAP[code]&&INS.mk)await techTrip(code);const k=await passKey(code);const it=PENC.items[id];const buf=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(it.iv)},k,b64(it.ct));return purl[id]=URL.createObjectURL(new Blob([buf],{type:'image/jpeg'}))}
 const OFF_VER='14.12.2026';const offNew=()=>{const v=store.get('offsaved','');return v&&v!==OFF_VER};
-const APP_URL='https://claude.ai/artifact/QDfJEr43dox9NRhsvyGp2C';
+const APP_URL=window.__SA?location.origin+location.pathname.replace(/index\.html$/,''):'https://claude.ai/artifact/QDfJEr43dox9NRhsvyGp2C';
 const SHI='<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>';
 function zbar(share){return `<div class="zb"><button class="ib zo" aria-label="הקטנה">−</button><span class="zl" aria-live="polite">100%</span><button class="ib zi" aria-label="הגדלה">+</button>${share?`<button class="ib shr" aria-label="שיתוף">${SHI}</button>`:''}<button class="x" aria-label="סגירה">×</button></div>`}
 let zz=1;
