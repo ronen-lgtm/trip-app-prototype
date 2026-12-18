@@ -49,6 +49,11 @@ const downloads=Object.freeze({save:async({filename,data})=>{const f=data instan
  try{if(navigator.canShare&&navigator.canShare({files:[f]})&&/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){await navigator.share({files:[f],title:filename});return {ok:true}}}catch(e){if(e&&e.name==='AbortError')throw {code:'declined'}}
  const u=URL.createObjectURL(f);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},4000);return {ok:true}}});
 const caps={db,assets,downloads};
-if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>{
+ /* a new version reaches open phones by itself: check on open and whenever the app comes back to the screen, then reload once (waits while a form is open) */
+ const had=!!navigator.serviceWorker.controller;let pend=false;const busy=()=>{const o=document.getElementById('ov');return o&&o.classList.contains('on')||!!document.getElementById('pfov')};
+ const go=()=>{if(busy()){pend=true;return}location.reload()};
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)go()});
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const chk=()=>reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(pend&&!busy())location.reload();else chk()}});setInterval(()=>{chk();if(pend&&!busy())location.reload()},60000)}).catch(()=>{})});
 window.claude=Object.freeze({use:async name=>caps[name]||null});
 })();
