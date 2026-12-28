@@ -455,6 +455,11 @@ sub("'שבתות בתאילנד'", "'שבתות בטיול'")
 
 sub("k.match(/^b(ey|pg)(\\d+)_([a-z]+)$/))t=`כרטיס עלייה ${mm[1].toUpperCase()}${mm[2]} · ${nm(mm[3])}`", "k.match(/^b([a-z0-9]{3,8})_([a-z]+)$/))t=`כרטיס עלייה ${mm[1].toUpperCase()} · ${nm(mm[2])}`")
 
+# a new trip has no built-in passport file to test a code against: a participant's own code (shared or personal) opens
+# the gallery, packing list and documents, mapped to the trip's documents code
+sub("async function verifyCode(c){if(!c)return false;if(TCV&&c===TCV)return true;",
+    "async function verifyCode(c){if(!c)return false;if(TCV&&c===TCV)return true;try{if(TCV&&await pVerify(curP(),c)){TMAP[c]=TCV;return true}}catch(e){}")
+
 # ───────────────────────── check ─────────────────────────
 if errors:
     sys.exit('template not written, app.html changed:\n  ' + '\n  '.join(errors))

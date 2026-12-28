@@ -802,7 +802,7 @@ $('info').addEventListener('click',e=>{
  if(e.target.closest('#pshare')){openShare('רשימת ציוד',packText(),APP_URL+'#info');return}
  if(e.target.closest('#padd')){openAdd();return}
  const del=e.target.closest('[data-pdel]');if(del){const m=MAN.find(x=>x.id===del.dataset.pdel);if(m)openAdd(m)}});
-async function verifyCode(c){if(!c)return false;if(TCV&&c===TCV)return true;if(Object.values(TMAP).includes(c))return true;if(!TMAP[c]&&INS.mk&&await techTrip(c))return true;try{const k=await passKey(c);const it=Object.values(PENC.items||{})[0];if(!it)return false;await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(it.iv)},k,b64(it.ct));return true}catch(e){return false}}
+async function verifyCode(c){if(!c)return false;if(TCV&&c===TCV)return true;try{if(TCV&&await pVerify(curP(),c)){TMAP[c]=TCV;return true}}catch(e){}if(Object.values(TMAP).includes(c))return true;if(!TMAP[c]&&INS.mk&&await techTrip(c))return true;try{const k=await passKey(c);const it=Object.values(PENC.items||{})[0];if(!it)return false;await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(it.iv)},k,b64(it.ct));return true}catch(e){return false}}
 async function checkCode(c){if(packOk)return true;if(await verifyCode(c)){packOk=true;return true}return false}
 function openAdd(delItem){
  if(!DB){openOv(`<div class="sheet"><button class="x" aria-label="סגירה">×</button><h3>הוספת פריט</h3><p>${dbState==='wait'?'הרשימה המשותפת עדיין נטענת. נסו שוב בעוד רגע.':'כדי להוסיף לרשימה המשותפת צריך להיות מחוברים לחשבון Claude.'}</p></div>`);return}

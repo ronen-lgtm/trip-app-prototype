@@ -1,0 +1,16 @@
+# Checks the storage after every change to config.json, and every two days so that Supabase does not pause it.
+name: Storage check
+on:
+  push:
+    paths: ['config.json', 'check.py', '.github/workflows/storage.yml']
+  schedule:
+    - cron: '17 6 */2 * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 check.py
