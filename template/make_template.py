@@ -87,13 +87,14 @@ def block(start, end, new):
 rx(r'<title>[^<]*</title>', '<title>הטיול שלנו</title>')
 rx(r'<meta name="claude:search" content="[^"]*">', '<meta name="claude:search" content="אפליקציית טיול לקבוצה: לוח זמנים יום אחר יום, אישורי הזמנה, מקומות עם קישור למפות, מידע שימושי, טיפ יומי וגלריה. עיצוב כהה ויוקרתי בשחור, כחול נייבי וזהב.">')
 sub("the trip's six stops over a navy night skyline of chedis", "the trip's stops over a navy night skyline")
-rx(r'<h1>[^<]*</h1><div class="sub">[^<]*</div>', '<h1 id="trh1">הטיול שלנו</h1><div class="sub" id="trsub"></div>')
+rx(r'<h1>[^<]*</h1>(<div class="updl" id="updl" hidden></div>)<div class="sub">[^<]*</div>', lambda m: '<h1 id="trh1">הטיול שלנו</h1>' + m.group(1) + '<div class="sub" id="trsub"></div>')
 
 # ───────────────────────── data block ─────────────────────────
 for n in ('TZ', 'PEOPLE', 'SEATS', 'DOCS', 'P', 'DEST', 'DAYS', 'HOTELN', 'VISA', 'CHG', 'AMT', 'PAY', 'COST', 'PHR', 'PACK', 'TRANS', 'HOSP',
           'QRD', 'QRSRC', 'KOSH', 'WXG', 'BPF', 'FERL', 'HADR', 'CST', 'CBASE', 'DTIP', 'DGO', 'DPLAN', 'PREP', 'PREPX', 'PREPL', 'TCULT', 'PHS',
           'HDST', 'HTEL', 'APT', 'FLR', 'OFF_VER', 'OFF_TS', 'OFF_PDF', 'CO', 'TRI'):
     const(n)
+const('UPD', 'const UPD={ts:Date.parse(TRIP.updTs)||0,tx:TRIP.updTx||[]};')
 sub('/* places: m=in your itinerary, r=recommended */\n', '')
 sub("const IMG='docs/';\n", "const IMG='docs/';\n" + data)
 sub("/* route */\nfunction drawRoute(){", """/* header */
