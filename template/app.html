@@ -2724,7 +2724,7 @@ function insForm(k0,id,meta){const q=PEOPLE.find(p=>p.id===id);const can=AS&&ins
 const TRF=[['נמוך',1],['בינוני',1.25],['גבוה',1.5],['גבוה מאוד',1.9]];
 const gHm=t=>{const[h,m]=t.split(':').map(Number);return h*60+m},mh=x=>{x=((x%1440)+1440)%1440;return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};
 function goCalc(G){const k=TRF[G.t]||TRF[0],dur=Math.round(G.m*k[1]);let dep;if(G.p)dep=gHm(G.p);else dep=Math.floor((gHm(G.a)-dur)/5)*5;return {k,dur,dep:mh(dep),eta:mh(dep+dur),lob:G.p?mh(gHm(G.p)-10):''}}
-function goBox(G){const c=goCalc(G),walk=G.v==='הליכה';const r=(a,b)=>`<div class="gor"><span>${a}</span><b>${b}</b></div>`;
+function goBox(G){if(Array.isArray(G))return G.map(goBox).join('');const c=goCalc(G),walk=G.v==='הליכה';const r=(a,b)=>`<div class="gor"><span>${a}</span><b>${b}</b></div>`;
  return `<div class="box tipb tipgo"><div class="tipl">מתי לצאת</div><h3>${ico('car','h')}שעת יציאה מומלצת: <span class="gob">${c.dep}</span></h3>${G.p?`<p style="margin:0 0 6px">ההסעה או האיסוף ב־<b>${G.p}</b>, להיות בלובי ב־<b>${c.lob}</b>.</p>`:''}`+
  r('מסלול',esc(G.f)+' ← '+esc(G.to))+r('מרחק משוער',G.km+' ק״מ')+r(walk?'זמן הליכה':'נסיעה בלי פקקים',G.m+' דק׳')+(walk?'':r('מדד הפקקים',c.k[0]+(c.k[1]>1?' · תוספת '+Math.round((c.k[1]-1)*100)+'% לזמן':'')))+r(walk?'הליכה משוערת':'נסיעה משוערת',c.dur+' דק׳')+r('הגעה משוערת',c.eta)+(G.a?r('יעד הגעה',G.a+(G.y?' · '+esc(G.y):'')):'')+(G.n?`<p style="margin:8px 0 0;color:var(--mu);font-size:14px">${esc(G.n)}</p>`:'')+`</div>`}
 function planBox(P){return `<div class="box tipb"><div class="tipl">המלצה</div><h3>${ico('alarm','h')}סדר היום המומלץ</h3><div class="dpl">${P.map(([t,x])=>`<div><b>${t}</b><span>${esc(x)}</span></div>`).join('')}</div></div>`}
