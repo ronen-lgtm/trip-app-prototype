@@ -279,7 +279,7 @@ const SEATS={
  PG153:{ronen:'09A',amit:'09B',gadi:'09C',holly:'09D'},PG1190:{ronen:'15E',amit:'15C',gadi:'15B',holly:'15A'}};
 const DOCS=[
  {id:'intl',c:'fl',t:'טיסות בינלאומיות · רונן ועמית',s:'אתיחאד · הזמנה 0QMR-S0H5 · קוד אתיחאד 9TL2DA · 4 קטעים · כרטיס מעודכן מ־1.1.2027',p:3,d:'15.1 / 5.2'},
- {id:'intl-gh',c:'fl',t:'טיסות בינלאומיות · גדי והולי',s:'אתיחאד · הזמנה UK3S-PRW9 · 4 קטעים · שעות הטיסה השתנו ב־30.12, השעות המעודכנות בלו״ז',p:3,d:'15.1 / 5.2'},
+ {id:'intl-gh',c:'fl',t:'טיסות בינלאומיות · גדי והולי',s:'אתיחאד · הזמנה UK3S-PRW9 · 4 קטעים · כרטיס מעודכן מ־1.1.2027',p:3,d:'15.1 / 5.2'},
  {id:'dom-ronen',c:'dom',t:'טיסות פנים · רונן',s:'בנגקוק איירווייז · הזמנה EMFCJE',p:3,d:'17.1–1.2'},
  {id:'dom-amit',c:'dom',t:'טיסות פנים · עמית',s:'בנגקוק איירווייז · הזמנה EMFCJE',p:3,d:'17.1–1.2'},
  {id:'dom-gadi',c:'dom',t:'טיסות פנים · גדי',s:'בנגקוק איירווייז · הזמנה EMFCJE',p:3,d:'17.1–1.2'},
@@ -523,11 +523,11 @@ async function passKey(code){code=TMAP[code]||code;await pencLoad();const base=a
 async function pencLoad(){if(PENC)return PENC;const r=await fetch(IMG+'passports.json');if(r.status===404){PENC={salt:'dGgyNy1wcm90b3R5cGUtc2FsdA==',iter:200000,items:{}};return PENC}PENC=await r.json();return PENC}
 async function decPass(id,code){if(purl[id])return purl[id];if(!TMAP[code]&&INS.mk)await techTrip(code);const k=await passKey(code);const it=PENC.items[id];const buf=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(it.iv)},k,b64(it.ct));return purl[id]=URL.createObjectURL(new Blob([buf],{type:'image/jpeg'}))}
 /* app update: ts = when this version went out, tx = what changed. EVERY update sets both: the line under the trip name and the banner that stays until each person confirms */
-const UPD={ts:Date.parse('2027-01-01T08:00:00+02:00'),tx:['כרטיס הטיסה של רונן ועמית באתיחאד הוחלף בכרטיס חדש עם השעות המעודכנות.','שעות הטיסה בלו״ז נשארו כמו בעדכון הקודם: ההמראה מישראל ב־15.1 בשעה 17:50.']};
+const UPD={ts:Date.parse('2027-01-01T12:20:00+02:00'),tx:['כרטיסי הטיסה של כולם באתיחאד הוחלפו בכרטיסים חדשים עם השעות המעודכנות: רונן ועמית, גדי והולי.','שעות הטיסה בלו״ז לא השתנו: ההמראה מישראל ב־15.1 בשעה 17:50.']};
 const UPD_ID=UPD.ts>0?'upd'+UPD.ts.toString(36):'';
 const updWhen=()=>{const d=new Date(UPD.ts);return `עדכון בוצע בתאריך ${d.toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'numeric'})} בשעה ${d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}`};
 if(UPD_ID){const e=document.getElementById('updl');e.textContent=updWhen();e.hidden=false}
-const OFF_VER='1.1.2027';const OFF_TS=Date.parse('2027-01-01T08:00:00+02:00');const offNew=()=>{const v=store.get('offsaved','');return v&&v!==OFF_VER};
+const OFF_VER='1.1.2027 (2)';const OFF_TS=Date.parse('2027-01-01T12:20:00+02:00');const offNew=()=>{const v=store.get('offsaved','');return v&&v!==OFF_VER};
 const APP_URL=window.__SA?location.origin+location.pathname.replace(/index\.html$/,''):'https://claude.ai/artifact/QDfJEr43dox9NRhsvyGp2C';
 const SHI='<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>';
 function zbar(share){return `<div class="zb"><button class="ib zo" aria-label="הקטנה">−</button><span class="zl" aria-live="polite">100%</span><button class="ib zi" aria-label="הגדלה">+</button>${share?`<button class="ib shr" aria-label="שיתוף">${SHI}</button>`:''}<button class="x" aria-label="סגירה">×</button></div>`}
